@@ -1,0 +1,1 @@
+{"description":"ZecFundBNB - fund a BNB Chain wallet from shielded ZEC via NoirWallet with selective source-of-funds proof (demo, no real ZEC)","name":"zecfundbnb","scripts":{"start":"node app/server.mjs","test":"node test-app.mjs"},"type":"module","version":"1.0.0"}

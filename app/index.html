@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZecFundBNB — Fund BNB Chain from Shielded ZEC via NoirWallet</title>
+<style>body{font-family:system-ui;background:#0a0f1e;color:#e8ecf6;margin:0;padding:32px}main{max-width:860px;margin:auto}h1{color:#f4b728}section{background:#121a33;border:1px solid #26335c;border-radius:14px;padding:20px;margin:16px 0}button{background:#f4b728;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}input{background:#0a0f1e;color:#e8ecf6;border:1px solid #26335c;border-radius:8px;padding:9px;margin:4px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #26335c;padding:8px;text-align:left}pre{white-space:pre-wrap;word-break:break-all;background:#0a0f1e;padding:12px;border-radius:8px}.tag{color:#9aa7c7}</style></head>
+<body><main><h1>ZecFundBNB</h1>
+<p>Top up a <b>BNB Chain</b> wallet from <b>shielded ZEC</b> through <b>NoirWallet</b> — without publicly linking your shielded source to your BNB address. Merchants get a one-time source-of-funds proof, not your history.</p>
+<p class="tag">Demo model of the NoirWallet funding flow. No real ZEC, no real BNB. Verified live: @noir-wallet/sdk 2.1.0 installs and imports; without the Noir Wallet extension it reports not-installed (see repo evidence).</p>
+<section><h2>1. Seal the funding request</h2>
+<input id="amount" type="number" value="0.25" min="0.01" step="0.01"> ZEC (hidden)
+<input id="addr" size="44" value="0x1111111111111111111111111111111111111111"> BNB address (hidden)
+<button onclick="seal()">Seal request</button><pre id="rout"></pre></section>
+<section><h2>2. Fund from shielded ZEC</h2>
+<button onclick="fund()">Fund BNB wallet (demo)</button><pre id="fout"></pre></section>
+<section><h2>3. Merchant proof (selective disclosure)</h2>
+<button onclick="proof()">Mint one-time proof code + reveal</button><pre id="pout"></pre></section>
+<section><h2>Who sees what</h2><table>
+<tr><th>Viewer</th><th>Sees</th><th>Never sees</th></tr>
+<tr><td>Public / chain watchers</td><td>Corridor, commitment, status</td><td>Amount, BNB address, shielded source</td></tr>
+<tr><td>Merchant (proof code)</td><td>Amount, destination, shielded origin, commitment proof</td><td>Cannot spend (read-only), no other history</td></tr>
+<tr><td>User (NoirWallet)</td><td>Shielded balance, full request</td><td>—</td></tr></table></section>
+<script>
+let requestId=null;
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return[r.status,await r.json()]};
+async function seal(){const[s,d]=await post('/api/fund-request',{amountZec:+amount.value,bnbAddress:addr.value});requestId=d.id;rout.textContent=s+' '+JSON.stringify(d,null,2)}
+async function fund(){if(!requestId)return fout.textContent='Seal a request first';const[s,d]=await post('/api/fund',{requestId,amountZec:+amount.value});fout.textContent=s+' '+JSON.stringify(d,null,2)}
+async function proof(){if(!requestId)return pout.textContent='Seal a request first';const[,c]=await post('/api/proof-code',{requestId});const[s,d]=await post('/api/proof',{code:c.proofCode});pout.textContent='code '+c.proofCode+' (one-time, 10 min)\n'+s+' '+JSON.stringify(d,null,2)}
+</script></main></body></html>
